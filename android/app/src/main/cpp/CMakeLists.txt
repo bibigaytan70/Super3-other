@@ -4,6 +4,11 @@ project(super3_android LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+if(ANDROID_ABI STREQUAL "armeabi-v7a")
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -march=armv7-a -mfloat-abi=softfp -mfpu=neon")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=armv7-a -mfloat-abi=softfp -mfpu=neon")
+endif()
+
 include(FetchContent)
 
 get_filename_component(REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../../../" ABSOLUTE)
@@ -132,6 +137,13 @@ if(SDL2_NET_TARGET STREQUAL "")
   message(FATAL_ERROR "SDL2_net target not found. Enable SUPER3_FETCH_SDL2_NET or provide SDL2_NET_LOCAL_DIR.")
 endif()
 
+# --- Archivos de Model 2 (MAME 0.139) ---
+file(GLOB_RECURSE MODEL2_SOURCES
+  "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.c"
+)
+
+
 add_library(super3 SHARED
   native-lib.cpp
   android_shim.cpp
@@ -155,6 +167,11 @@ add_library(super3 SHARED
   "${REPO_ROOT}/Src/Graphics/New3D/Vec.cpp"
   ${SUPER3_SOURCES}
   ${M68K_GENERATED_SOURCES}
+    ${SUPER3_SOURCES}
+  ${M68K_GENERATED_SOURCES}
+  # ${MODEL2_SOURCES}  <-- Quita el '#' cuando empecemos a adaptar los archivos de MAME
+)
+
 )
 
 target_compile_definitions(super3 PRIVATE ANDROID __ANDROID__ NET_BOARD)
@@ -164,6 +181,10 @@ target_include_directories(super3 PRIVATE
   "${REPO_ROOT}/Src/CPU/68K/Musashi"
   "${REPO_ROOT}/Src/OSD/SDL" # Provides Types.h until an Android OSD is added
   "${M68K_GENERATED_DIR}"
+  "${CMAKE_CURRENT_LIST_DIR}/model2_mame"
+  "${CMAKE_CURRENT_LIST_DIR}/model2_mame/includes"
+)
+
 )
 
 find_library(log-lib log)
