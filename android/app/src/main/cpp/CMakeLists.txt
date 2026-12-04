@@ -169,7 +169,7 @@ add_library(super3 SHARED
   ${M68K_GENERATED_SOURCES}
     ${SUPER3_SOURCES}
   ${M68K_GENERATED_SOURCES}
-  # ${MODEL2_SOURCES}  <-- Quita el '#' cuando empecemos a adaptar los archivos de MAME
+  ${MODEL2_SOURCES}  <-- Quita el '#' cuando empecemos a adaptar los archivos de MAME
 )
 
 )
