@@ -33,7 +33,7 @@ android {
     versionName = "1.2.2"
 
     ndk {
-      abiFilters += listOf("arm64-v8a")
+      abiFilters += listOf("armeabi-v7a")
     }
 
     externalNativeBuild {
