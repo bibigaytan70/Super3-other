@@ -167,11 +167,9 @@ add_library(super3 SHARED
   "${REPO_ROOT}/Src/Graphics/New3D/Vec.cpp"
   ${SUPER3_SOURCES}
   ${M68K_GENERATED_SOURCES}
-    ${SUPER3_SOURCES}
+  ${SUPER3_SOURCES}
   ${M68K_GENERATED_SOURCES}
-  ${MODEL2_SOURCES}  <-- Quita el '#' cuando empecemos a adaptar los archivos de MAME
-)
-
+  ${MODEL2_SOURCES}
 )
 
 target_compile_definitions(super3 PRIVATE ANDROID __ANDROID__ NET_BOARD)
@@ -185,20 +183,4 @@ target_include_directories(super3 PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/includes"
 )
 
-)
-
 find_library(log-lib log)
-find_library(android-lib android)
-find_library(z-lib z)
-find_library(egl-lib EGL)
-find_library(glesv3-lib GLESv3)
-
-target_link_libraries(super3 PRIVATE
-  ${log-lib}
-  ${android-lib}
-  ${z-lib}
-  ${egl-lib}
-  ${glesv3-lib}
-  SDL2::SDL2 # present when SUPER3_FETCH_SDL2 is ON
-  ${SDL2_NET_TARGET}
-)
