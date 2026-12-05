@@ -1,5 +1,7 @@
-#ifndef M68000_STUB_H
-#define M68000_STUB_H
+#ifndef M68000_MAME_TO_MUSASHI_H
+#define M68000_MAME_TO_MUSASHI_H
+
 #include "emu.h"
-// Stub temporal para el procesador de sonido 68000
-#endif
+#include "m68k.h" // Cabecera oficial de Musashi que ya está en Super3
+
+#endif // M68000_MAME_TO_MUSASHI_H
