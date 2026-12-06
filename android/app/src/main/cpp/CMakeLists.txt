@@ -37,6 +37,8 @@ endforeach()
 file(GLOB_RECURSE SUPER3_SOURCES
   "${REPO_ROOT}/Src/*.cpp"
   "${REPO_ROOT}/Src/*.c"
+  # Excluir desensambladores que piden debugger.h
+list(FILTER MODEL2_SOURCES EXCLUDE REGEX ".*(mb86233d|i960dis)\\.c$")
 )
 
 # Normalize paths to forward slashes so regex filtering works on Windows.
