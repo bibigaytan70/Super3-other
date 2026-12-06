@@ -179,6 +179,7 @@ target_include_directories(super3 PRIVATE
   "${REPO_ROOT}/Src/CPU/68K/Musashi"
   "${REPO_ROOT}/Src/OSD/SDL" # Provides Types.h until an Android OSD is added
   "${M68K_GENERATED_DIR}"
+  "${sdl2_SOURCE_DIR}/include"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/includes"
 )
