@@ -143,6 +143,8 @@ endif()
 file(GLOB_RECURSE MODEL2_SOURCES
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.c"
+  # Excluir desensambladores que piden debugger.h
+list(FILTER MODEL2_SOURCES EXCLUDE REGEX ".*(mb86233d|i960dis)\\.c$")
 )
 
 
