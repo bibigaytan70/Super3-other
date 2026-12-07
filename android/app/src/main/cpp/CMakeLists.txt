@@ -121,6 +121,9 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com
     GIT_TAG        release-2.2.0
 )
+set(SDL2NET_SAMPLES OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(sdl2_net)
+
 
 
 if(DEFINED SDL2_NET_LOCAL_DIR)
@@ -196,5 +199,6 @@ target_include_directories(super3 PRIVATE
  "${sdl2_SOURCE_DIR}/include"
   "${sdl2_net_SOURCE_DIR}"
 )
+target_link_libraries(super3 PRIVATE SDL2::SDL2 SDL2_net::SDL2_net)
 
 find_library(log-lib log)
