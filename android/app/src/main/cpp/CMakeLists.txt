@@ -186,6 +186,8 @@ target_include_directories(super3 PRIVATE
   "${sdl2_SOURCE_DIR}/include"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/includes"
+ "${sdl2_SOURCE_DIR}/include"
+  "${sdl2_net_SOURCE_DIR}"
 )
 
 find_library(log-lib log)
