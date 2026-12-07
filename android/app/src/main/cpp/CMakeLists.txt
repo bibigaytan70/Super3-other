@@ -118,7 +118,7 @@ endif()
 
 FetchContent_Declare(
     sdl2_net
-    GIT_REPOSITORY https://github.com
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL_net.git
     GIT_TAG        release-2.2.0
 )
 set(SDL2NET_SAMPLES OFF CACHE BOOL "" FORCE)
