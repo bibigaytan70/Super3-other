@@ -116,6 +116,13 @@ elseif(SUPER3_FETCH_SDL2)
   FetchContent_MakeAvailable(SDL2)
 endif()
 
+FetchContent_Declare(
+    sdl2_net
+    GIT_REPOSITORY https://github.com
+    GIT_TAG        release-2.2.0
+)
+
+
 if(DEFINED SDL2_NET_LOCAL_DIR)
   message(STATUS "Using local SDL2_net at ${SDL2_NET_LOCAL_DIR}")
   add_subdirectory("${SDL2_NET_LOCAL_DIR}" "${CMAKE_BINARY_DIR}/sdl2-net-local")
