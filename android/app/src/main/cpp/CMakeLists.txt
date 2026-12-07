@@ -176,7 +176,7 @@ add_library(super3 SHARED
   ${MODEL2_SOURCES}
 )
 
-target_compile_definitions(super3 PRIVATE ANDROID __ANDROID__ NET_BOARD)
+target_compile_definitions(super3 PRIVATE ANDROID __ANDROID__)
 
 target_include_directories(super3 PRIVATE
   "${REPO_ROOT}/Src"
