@@ -14,9 +14,6 @@ include(FetchContent)
 get_filename_component(REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../../../" ABSOLUTE)
 
 # --- Pre-generated Musashi opcode tables ---
-# The code generator (m68kmake) is a host tool; to avoid requiring a full
-# Windows toolchain during Gradle builds we check in its outputs under
-# android/app/src/main/cpp/generated.
 set(M68K_GENERATED_DIR "${CMAKE_CURRENT_LIST_DIR}/generated")
 set(M68K_GENERATED_SOURCES
   "${M68K_GENERATED_DIR}/m68kops.c"
@@ -33,12 +30,9 @@ foreach(gen_file IN LISTS M68K_GENERATED_SOURCES M68K_GENERATED_HEADER)
 endforeach()
 
 # --- Main Android Library ---
-
 file(GLOB_RECURSE SUPER3_SOURCES
   "${REPO_ROOT}/Src/*.cpp"
   "${REPO_ROOT}/Src/*.c"
-  # Excluir desensambladores que piden debugger.h
-list(FILTER MODEL2_SOURCES EXCLUDE REGEX ".*(mb86233d|i960dis)\\.c$")
 )
 
 # Normalize paths to forward slashes so regex filtering works on Windows.
@@ -49,8 +43,7 @@ foreach(src ${SUPER3_SOURCES})
 endforeach()
 set(SUPER3_SOURCES "${SUPER3_SOURCES_NORM}")
 
-# Exclude desktop entry points, code generators, and tools that should not be
-# built for Android.
+# Exclude desktop entry points, code generators, and tools that should not be built for Android.
 set(EXCLUDE_REGEX
   "/Src/OSD/SDL/Main\\.cpp$|"
   "/Src/OSD/SDL/SDLMain_tmpl\\.m$|"
@@ -71,8 +64,6 @@ set(EXCLUDE_REGEX
 )
 list(FILTER SUPER3_SOURCES EXCLUDE REGEX "${EXCLUDE_REGEX}")
 
-# On Windows paths may contain backslashes, so explicitly drop any stragglers in
-# excluded directories in case the regex misses them.
 set(TO_REMOVE "")
 foreach(src ${SUPER3_SOURCES})
   if(src MATCHES "/Src/CPU/68K/Musashi/m68k_in\\.c$"
@@ -97,9 +88,7 @@ if(TO_REMOVE)
   list(REMOVE_ITEM SUPER3_SOURCES ${TO_REMOVE})
 endif()
 
-# --- SDL2 (for future Android OSD wiring) ---
-# Prefer a local checkout if provided via -DSDL2_LOCAL_DIR, otherwise fetch the
-# latest release tarball.
+# --- SDL2 ---
 option(SUPER3_FETCH_SDL2 "Download and build SDL2 for Android" ON)
 set(SDL2_VERSION "2.32.10")
 option(SUPER3_FETCH_SDL2_NET "Download and build SDL2_net for Android" ON)
@@ -116,16 +105,8 @@ elseif(SUPER3_FETCH_SDL2)
   FetchContent_MakeAvailable(SDL2)
 endif()
 
-FetchContent_Declare(
-    sdl2_net
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL_net.git
-    GIT_TAG        release-2.2.0
-)
+# --- SDL2_net (solo un bloque FetchContent usando el archivo .zip oficial) ---
 set(SDL2NET_SAMPLES OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(sdl2_net)
-
-
-
 if(DEFINED SDL2_NET_LOCAL_DIR)
   message(STATUS "Using local SDL2_net at ${SDL2_NET_LOCAL_DIR}")
   add_subdirectory("${SDL2_NET_LOCAL_DIR}" "${CMAKE_BINARY_DIR}/sdl2-net-local")
@@ -153,10 +134,9 @@ endif()
 file(GLOB_RECURSE MODEL2_SOURCES
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.c"
-  # Excluir desensambladores que piden debugger.h
-list(FILTER MODEL2_SOURCES EXCLUDE REGEX ".*(mb86233d|i960dis)\\.c$")
 )
-
+# Excluir desensambladores que piden debugger.h (fuera de file(GLOB_RECURSE))
+list(FILTER MODEL2_SOURCES EXCLUDE REGEX ".*(mb86233d|i960dis)\\.c$")
 
 add_library(super3 SHARED
   native-lib.cpp
@@ -181,8 +161,6 @@ add_library(super3 SHARED
   "${REPO_ROOT}/Src/Graphics/New3D/Vec.cpp"
   ${SUPER3_SOURCES}
   ${M68K_GENERATED_SOURCES}
-  ${SUPER3_SOURCES}
-  ${M68K_GENERATED_SOURCES}
   ${MODEL2_SOURCES}
 )
 
@@ -191,14 +169,18 @@ target_compile_definitions(super3 PRIVATE ANDROID __ANDROID__)
 target_include_directories(super3 PRIVATE
   "${REPO_ROOT}/Src"
   "${REPO_ROOT}/Src/CPU/68K/Musashi"
-  "${REPO_ROOT}/Src/OSD/SDL" # Provides Types.h until an Android OSD is added
+  "${REPO_ROOT}/Src/OSD/SDL"
   "${M68K_GENERATED_DIR}"
   "${sdl2_SOURCE_DIR}/include"
+  "${sdl2_net_SOURCE_DIR}"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/includes"
- "${sdl2_SOURCE_DIR}/include"
-  "${sdl2_net_SOURCE_DIR}"
 )
-target_link_libraries(super3 PRIVATE SDL2::SDL2 SDL2_net::SDL2_net)
 
 find_library(log-lib log)
+
+target_link_libraries(super3 PRIVATE
+  SDL2::SDL2
+  ${SDL2_NET_TARGET}
+  ${log-lib}
+)
