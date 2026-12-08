@@ -166,15 +166,18 @@ add_library(super3 SHARED
 
 target_compile_definitions(super3 PRIVATE ANDROID __ANDROID__)
 
-target_include_directories(super3 PRIVATE
+  target_include_directories(super3 PRIVATE
   "${REPO_ROOT}/Src"
   "${REPO_ROOT}/Src/CPU/68K/Musashi"
   "${REPO_ROOT}/Src/OSD/SDL"
   "${M68K_GENERATED_DIR}"
-  "${sdl2_SOURCE_DIR}/include"
-  "${sdl2_net_SOURCE_DIR}"
+  "${CMAKE_BINARY_DIR}/_deps/sdl2-src/include"
+  "${CMAKE_BINARY_DIR}/_deps/sdl2_net-src"
+  "${CMAKE_BINARY_DIR}/_deps/sdl2_net-src/include"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/includes"
+)
+
 )
 
 find_library(log-lib log)
