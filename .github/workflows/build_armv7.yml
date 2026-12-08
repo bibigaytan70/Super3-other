@@ -5,6 +5,10 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,17 +22,26 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Caché de Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Dar permisos a Gradle
         run: chmod +x android/gradlew
-        working-directory: .
 
       - name: Compilar APK Debug (ARMv7)
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --stacktrace
         working-directory: ./android
 
       - name: Subir APK compilado
         uses: actions/upload-artifact@v4
-        if: always()
+        if: success()
         with:
           name: Model2-ARMv7-APK
           path: android/app/build/outputs/apk/debug/*.apk
