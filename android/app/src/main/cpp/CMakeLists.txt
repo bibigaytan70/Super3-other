@@ -35,7 +35,6 @@ file(GLOB_RECURSE SUPER3_SOURCES
   "${REPO_ROOT}/Src/*.c"
 )
 
-# Normalize paths to forward slashes so regex filtering works on Windows.
 set(SUPER3_SOURCES_NORM "")
 foreach(src ${SUPER3_SOURCES})
   string(REPLACE "\\" "/" src_norm "${src}")
@@ -43,7 +42,6 @@ foreach(src ${SUPER3_SOURCES})
 endforeach()
 set(SUPER3_SOURCES "${SUPER3_SOURCES_NORM}")
 
-# Exclude desktop entry points, code generators, and tools that should not be built for Android.
 set(EXCLUDE_REGEX
   "/Src/OSD/SDL/Main\\.cpp$|"
   "/Src/OSD/SDL/SDLMain_tmpl\\.m$|"
@@ -56,7 +54,7 @@ set(EXCLUDE_REGEX
   "/Src/Model3/53C810Disasm\\.cpp$|"
   "/Src/OSD/.*\\.(c|cpp)$|"
   "/Src/Graphics/.*\\.(c|cpp)$|"
-  "/Src/Network/TCPSendAsync\\.cpp$|"
+  "/Src/Network/.*\\.(c|cpp)$|"
   "/Src/Sound/SCSPLFO\\.cpp$|"
   "/Src/Pkgs/GL/.*\\.(c|cpp|h)$|"
   "/Src/Pkgs/glew\\.c$|"
@@ -75,7 +73,7 @@ foreach(src ${SUPER3_SOURCES})
      OR src MATCHES "/Src/Model3/53C810Disasm\\.cpp$"
      OR src MATCHES "/Src/OSD/"
      OR src MATCHES "/Src/Graphics/"
-     OR src MATCHES "/Src/Network/TCPSendAsync\\.cpp$"
+     OR src MATCHES "/Src/Network/"
      OR src MATCHES "/Src/Sound/SCSPLFO\\.cpp$"
      OR src MATCHES "/Src/Util/Test_"
      OR src MATCHES "/Src/Pkgs/GL/"
@@ -91,8 +89,6 @@ endif()
 # --- SDL2 ---
 option(SUPER3_FETCH_SDL2 "Download and build SDL2 for Android" ON)
 set(SDL2_VERSION "2.32.10")
-option(SUPER3_FETCH_SDL2_NET "Download and build SDL2_net for Android" ON)
-set(SDL2_NET_VERSION "2.2.0")
 
 if(DEFINED SDL2_LOCAL_DIR)
   message(STATUS "Using local SDL2 at ${SDL2_LOCAL_DIR}")
@@ -100,34 +96,9 @@ if(DEFINED SDL2_LOCAL_DIR)
 elseif(SUPER3_FETCH_SDL2)
   FetchContent_Declare(
     SDL2
-    URL "https://github.com/libsdl-org/SDL/archive/refs/tags/release-${SDL2_VERSION}.zip"
+    URL "https://github.com{SDL2_VERSION}.zip"
   )
   FetchContent_MakeAvailable(SDL2)
-endif()
-
-# --- SDL2_net (solo un bloque FetchContent usando el archivo .zip oficial) ---
-set(SDL2NET_SAMPLES OFF CACHE BOOL "" FORCE)
-if(DEFINED SDL2_NET_LOCAL_DIR)
-  message(STATUS "Using local SDL2_net at ${SDL2_NET_LOCAL_DIR}")
-  add_subdirectory("${SDL2_NET_LOCAL_DIR}" "${CMAKE_BINARY_DIR}/sdl2-net-local")
-elseif(SUPER3_FETCH_SDL2_NET)
-  FetchContent_Declare(
-    SDL2_NET
-    URL "https://github.com/libsdl-org/SDL_net/archive/refs/tags/release-${SDL2_NET_VERSION}.zip"
-  )
-  FetchContent_MakeAvailable(SDL2_NET)
-endif()
-
-set(SDL2_NET_TARGET "")
-if(TARGET SDL2_net::SDL2_net)
-  set(SDL2_NET_TARGET SDL2_net::SDL2_net)
-elseif(TARGET SDL2_net::SDL2_net-static)
-  set(SDL2_NET_TARGET SDL2_net::SDL2_net-static)
-elseif(TARGET SDL2_net)
-  set(SDL2_NET_TARGET SDL2_net)
-endif()
-if(SDL2_NET_TARGET STREQUAL "")
-  message(FATAL_ERROR "SDL2_net target not found. Enable SUPER3_FETCH_SDL2_NET or provide SDL2_NET_LOCAL_DIR.")
 endif()
 
 # --- Archivos de Model 2 (MAME 0.139) ---
@@ -135,7 +106,6 @@ file(GLOB_RECURSE MODEL2_SOURCES
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.c"
 )
-# Excluir desensambladores que piden debugger.h (fuera de file(GLOB_RECURSE))
 list(FILTER MODEL2_SOURCES EXCLUDE REGEX ".*(mb86233d|i960dis)\\.c$")
 
 add_library(super3 SHARED
@@ -166,24 +136,19 @@ add_library(super3 SHARED
 
 target_compile_definitions(super3 PRIVATE ANDROID __ANDROID__)
 
-  target_include_directories(super3 PRIVATE
+target_include_directories(super3 PRIVATE
   "${REPO_ROOT}/Src"
   "${REPO_ROOT}/Src/CPU/68K/Musashi"
   "${REPO_ROOT}/Src/OSD/SDL"
   "${M68K_GENERATED_DIR}"
   "${CMAKE_BINARY_DIR}/_deps/sdl2-src/include"
-  "${CMAKE_BINARY_DIR}/_deps/sdl2_net-src"
-  "${CMAKE_BINARY_DIR}/_deps/sdl2_net-src/include"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame"
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/includes"
-)
-
 )
 
 find_library(log-lib log)
 
 target_link_libraries(super3 PRIVATE
   SDL2::SDL2
-  ${SDL2_NET_TARGET}
   ${log-lib}
 )
