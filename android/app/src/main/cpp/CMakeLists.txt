@@ -95,9 +95,7 @@ if(DEFINED SDL2_LOCAL_DIR)
   add_subdirectory("${SDL2_LOCAL_DIR}" "${CMAKE_BINARY_DIR}/sdl2-local")
 elseif(SUPER3_FETCH_SDL2)
   string(CONCAT SDL2_ZIP_URL
-    "https://"
-    "https://github.com"
-    "libsdl-org/SDL/archive/refs/tags/release-"
+    "https://github.com/libsdl-org/SDL/archive/refs/tags/release-"
     "${SDL2_VERSION}"
     ".zip"
   )
