@@ -94,12 +94,20 @@ if(DEFINED SDL2_LOCAL_DIR)
   message(STATUS "Using local SDL2 at ${SDL2_LOCAL_DIR}")
   add_subdirectory("${SDL2_LOCAL_DIR}" "${CMAKE_BINARY_DIR}/sdl2-local")
 elseif(SUPER3_FETCH_SDL2)
+  string(CONCAT SDL2_ZIP_URL
+    "https://"
+    "https://github.com"
+    "libsdl-org/SDL/archive/refs/tags/release-"
+    "${SDL2_VERSION}"
+    ".zip"
+  )
   FetchContent_Declare(
     SDL2
-    URL "https://github.com{SDL2_VERSION}.zip"
+    URL "${SDL2_ZIP_URL}"
   )
   FetchContent_MakeAvailable(SDL2)
 endif()
+
 
 # --- Archivos de Model 2 (MAME 0.139) ---
 file(GLOB_RECURSE MODEL2_SOURCES
