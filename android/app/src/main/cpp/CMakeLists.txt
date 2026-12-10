@@ -153,8 +153,18 @@ target_include_directories(super3 PRIVATE
 )
 
 find_library(log-lib log)
+find_library(android-lib android)
+find_library(glesv3-lib GLESv3)
+find_library(egl-lib EGL)
+find_library(z-lib z)
 
 target_link_libraries(super3 PRIVATE
   SDL2::SDL2
   ${log-lib}
+  ${android-lib}
+  ${glesv3-lib}
+  ${egl-lib}
+  ${z-lib}
 )
+
+
