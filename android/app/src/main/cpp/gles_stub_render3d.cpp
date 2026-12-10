@@ -2,6 +2,8 @@
 
 #include <cstring>
 
+extern "C" void Model2_FlushGLESFrame(void);
+
 namespace {
 static GLuint Compile(GLenum type, const char* src)
 {
@@ -90,4 +92,7 @@ void GlesStubRender3D::RenderFrame()
   glDrawArrays(GL_TRIANGLES, 0, 3);
   glBindVertexArray(0);
   glUseProgram(0);
+
+  // Dibuja en pantalla la geometría 3D acumulada por Sega Model 2
+  Model2_FlushGLESFrame();
 }
