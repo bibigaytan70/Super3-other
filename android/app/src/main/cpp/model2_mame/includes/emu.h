@@ -28,6 +28,26 @@ typedef UINT8  byte;
 #define FALSE 0
 #endif
 
+// Estructuras de video básicas de MAME 0.139 (necesarias para poly.h y model2.c)
+typedef struct _rectangle rectangle;
+struct _rectangle
+{
+    int min_x;
+    int max_x;
+    int min_y;
+    int max_y;
+};
+
+typedef struct _bitmap_t bitmap_t;
+struct _bitmap_t
+{
+    void *base;
+    int width;
+    int height;
+    int rowpixels;
+    int bpp;
+};
+
 // Estructuras simuladas de dispositivos y máquina de MAME
 typedef struct _running_machine {
     int sample_rate;
@@ -47,6 +67,7 @@ typedef running_device timer_device;
 typedef struct _address_space {
     running_machine* machine;
     running_device* cpu;
+    UINT8* raw_memory; // Puntero directo al bloque de memoria de Model 2
 } address_space;
 
 // Macros de declaración de CPU y drivers de MAME 0.139
@@ -70,5 +91,26 @@ typedef struct _address_space {
 #define WRITE16_HANDLER(name) void name(const address_space *space, offs_t offset, UINT16 data, UINT16 mem_mask)
 #define READ32_HANDLER(name)  UINT32 name(const address_space *space, offs_t offset, UINT32 mem_mask)
 #define WRITE32_HANDLER(name) void name(const address_space *space, offs_t offset, UINT32 data, UINT32 mem_mask)
+
+// Funciones puente de acceso a memoria para CPU i960 y Model 2 (conectadas en poly_bridge.cpp)
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+UINT8  memory_read_byte_8le(const address_space *space, offs_t address);
+void   memory_write_byte_8le(const address_space *space, offs_t address, UINT8 data);
+UINT16 memory_read_word_16le(const address_space *space, offs_t address);
+void   memory_write_word_16le(const address_space *space, offs_t address, UINT16 data);
+UINT32 memory_read_dword_32le(const address_space *space, offs_t address);
+void   memory_write_dword_32le(const address_space *space, offs_t address, UINT32 data);
+UINT16 memory_decrypted_read_word(const address_space *space, offs_t address);
+UINT32 memory_decrypted_read_dword(const address_space *space, offs_t address);
+UINT8  memory_raw_read_byte(const address_space *space, offs_t address);
+UINT16 memory_raw_read_word(const address_space *space, offs_t address);
+UINT32 memory_raw_read_dword(const address_space *space, offs_t address);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif // MAME_SHIM_EMU_H
