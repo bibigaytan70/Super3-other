@@ -137,7 +137,7 @@ add_library(super3 SHARED
   "${REPO_ROOT}/Src/Graphics/New3D/Vec.cpp"
   ${SUPER3_SOURCES}
   ${M68K_GENERATED_SOURCES}
-  # ${MODEL2_SOURCES}
+  ${MODEL2_SOURCES}
 )
 
 target_compile_definitions(super3 PRIVATE ANDROID __ANDROID__)
