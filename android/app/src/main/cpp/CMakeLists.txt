@@ -107,6 +107,10 @@ elseif(SUPER3_FETCH_SDL2)
   FetchContent_MakeAvailable(SDL2)
 endif()
 
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/sdl2_net_dummy.c" "void SDLNet_Dummy(void) {}\n")
+add_library(SDL2_net SHARED "${CMAKE_CURRENT_BINARY_DIR}/sdl2_net_dummy.c")
+
+
 add_library(super3 SHARED
   native-lib.cpp
   android_shim.cpp
