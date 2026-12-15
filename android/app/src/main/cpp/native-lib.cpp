@@ -1122,6 +1122,16 @@ extern "C" int SDL_main(int argc, char* argv[]) {
   // avoid Android's "skipped frames" warnings / ANRs during heavy I/O.
   std::atomic<int> loadState{0}; // 0=loading, 1=ready, -1=failed
   std::thread loaderThread([&]() {
+    if (Model2_IsSupportedGame(romZip.c_str()) || Model2_IsSupportedGame(gameName.c_str())) {
+  if (Model2_LoadAndInit(romZip.c_str())) {
+    host.isModel2 = true;
+    loadState.store(1, std::memory_order_release);
+  } else {
+    loadState.store(-1, std::memory_order_release);
+  }
+  return;
+}
+
     if (!host.InitLoader(gamesXml)) {
       loadState.store(-1, std::memory_order_release);
       return;
