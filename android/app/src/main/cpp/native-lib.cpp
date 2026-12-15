@@ -33,6 +33,10 @@
 #include "gles_stub_render3d.h"
 #include "Graphics/New3D/New3D.h"
 
+#include "model2_bridge.h"
+extern "C" void Model2_FlushGLESFrame(void);
+
+
 // Minimal OSD glue -----------------------------------------------------------
 
 static std::string JoinPath(const std::string& a, const std::string& b);
