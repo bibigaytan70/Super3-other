@@ -7,8 +7,9 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include <assert.h>
 
-// Tipos de datos estándar de MAME 0.139
+// Tipos de datos estándar de MAME
 typedef uint8_t  UINT8;
 typedef int8_t   INT8;
 typedef uint16_t UINT16;
@@ -20,6 +21,7 @@ typedef int64_t  INT64;
 
 typedef UINT32 offs_t;
 typedef UINT8  byte;
+typedef int (*device_irq_callback)(void *device, int irqline);
 
 #ifndef TRUE
 #define TRUE 1
@@ -28,19 +30,50 @@ typedef UINT8  byte;
 #define FALSE 0
 #endif
 
-// Estructuras de video básicas de MAME 0.139 (necesarias para poly.h y model2.c)
-typedef struct _rectangle rectangle;
-struct _rectangle
-{
+// Identificadores de CPU y constantes de estado de MAME
+#define I960 1
+enum {
+    CPUINFO_INT_FIRST = 0x00000,
+    CPUINFO_INT_REGISTER = 0x00100,
+    CPUINFO_INT_PC = CPUINFO_INT_REGISTER + 100,
+    CPUINFO_INT_SP = CPUINFO_INT_REGISTER + 101,
+    CPUINFO_STR_FIRST = 0x10000,
+    CPUINFO_STR_NAME = CPUINFO_STR_FIRST + 1,
+    CPUINFO_STR_FAMILY = CPUINFO_STR_FIRST + 2,
+    CPUINFO_STR_VERSION = CPUINFO_STR_FIRST + 3,
+    CPUINFO_STR_SOURCE_FILE = CPUINFO_STR_FIRST + 4,
+    CPUINFO_STR_CREDITS = CPUINFO_STR_FIRST + 5,
+    CPUINFO_STR_REGISTER = CPUINFO_STR_FIRST + 100,
+    CPUINFO_PTR_FIRST = 0x20000,
+    CPUINFO_FCT_FIRST = 0x30000,
+    CPUINFO_FCT_SET_INFO = CPUINFO_FCT_FIRST + 1,
+    CPUINFO_FCT_INIT = CPUINFO_FCT_FIRST + 2,
+    CPUINFO_FCT_RESET = CPUINFO_FCT_FIRST + 3,
+    CPUINFO_FCT_EXIT = CPUINFO_FCT_FIRST + 4,
+    CPUINFO_FCT_EXECUTE = CPUINFO_FCT_FIRST + 5,
+    CPUINFO_FCT_BURN = CPUINFO_FCT_FIRST + 6,
+    CPUINFO_FCT_DISASSEMBLE = CPUINFO_FCT_FIRST + 7,
+    CPUINFO_FCT_READ = CPUINFO_FCT_FIRST + 8,
+    CPUINFO_FCT_WRITE = CPUINFO_FCT_FIRST + 9,
+    CPUINFO_FCT_READOP = CPUINFO_FCT_FIRST + 10
+};
+
+union cpuinfo {
+    INT64 i;
+    void *p;
+    void (*f)(void);
+    const char *s;
+};
+
+// Estructuras de video básicas
+struct rectangle {
     int min_x;
     int max_x;
     int min_y;
     int max_y;
 };
 
-typedef struct _bitmap_t bitmap_t;
-struct _bitmap_t
-{
+struct bitmap_t {
     void *base;
     int width;
     int height;
@@ -48,36 +81,50 @@ struct _bitmap_t
     int bpp;
 };
 
-// Estructuras simuladas de dispositivos y máquina de MAME
-typedef struct _running_machine {
+struct running_machine {
     int sample_rate;
     void* driver_data;
-} running_machine;
+};
 
-typedef struct _running_device {
+struct running_device {
     running_machine* machine;
-    void* token;
+    void* m_token;
     const void* static_config;
-} running_device;
+    int m_type;
+
+    int type() const { return m_type; }
+    void* token() const { return m_token; }
+    const void* baseconfig() const { return static_config; }
+};
 
 typedef running_device device_t;
 typedef running_device legacy_cpu_device;
 typedef running_device timer_device;
 
-typedef struct _address_space {
+#ifdef __cplusplus
+template <typename Dest, typename Src>
+inline Dest downcast(Src src) {
+    return static_cast<Dest>(src);
+}
+#endif
+
+struct address_space {
     running_machine* machine;
     running_device* cpu;
-    UINT8* raw_memory; // Puntero directo al bloque de memoria de Model 2
-} address_space;
+    UINT8* raw_memory;
+};
 
-// Macros de declaración de CPU y drivers de MAME 0.139
+// Macros de declaración de CPU y drivers de MAME
 #define INLINE static inline
 #define ATTR_UNUSED __attribute__((unused))
 #define DECLARE_LEGACY_CPU_DEVICE(name, basename) void basename##_get_info(void)
 #define CPU_INIT(name) void cpu_init_##name(legacy_cpu_device *device)
 #define CPU_RESET(name) void cpu_reset_##name(legacy_cpu_device *device)
 #define CPU_EXECUTE(name) void cpu_execute_##name(legacy_cpu_device *device)
-#define CPU_GET_INFO(name) void name##_get_info(void)
+#define CPU_EXIT(name) void cpu_exit_##name(legacy_cpu_device *device)
+#define CPU_SET_INFO(name) void cpu_set_info_##name(legacy_cpu_device *device, UINT32 state, union cpuinfo *info)
+#define CPU_GET_INFO(name) void name##_get_info(UINT32 state, union cpuinfo *info)
+#define CPU_DISASSEMBLE(name) offs_t cpu_disassemble_##name(legacy_cpu_device *device, char *buffer, offs_t pc, const UINT8 *oprom, const UINT8 *opram, int options)
 
 #define MDRV_MACHINE_START(name) void machine_start_##name(void)
 #define MDRV_MACHINE_RESET(name) void machine_reset_##name(void)
@@ -92,7 +139,6 @@ typedef struct _address_space {
 #define READ32_HANDLER(name)  UINT32 name(const address_space *space, offs_t offset, UINT32 mem_mask)
 #define WRITE32_HANDLER(name) void name(const address_space *space, offs_t offset, UINT32 data, UINT32 mem_mask)
 
-// Funciones puente de acceso a memoria para CPU i960 y Model 2 (conectadas en poly_bridge.cpp)
 #ifdef __cplusplus
 extern "C" {
 #endif
