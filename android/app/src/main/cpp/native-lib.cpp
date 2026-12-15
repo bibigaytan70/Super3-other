@@ -1333,6 +1333,8 @@ extern "C" int SDL_main(int argc, char* argv[]) {
     }
   }
 
+if (host.isModel2) Model2_Shutdown();
+
   presenter.Shutdown();
   if (loadState.load(std::memory_order_acquire) == 1) {
     host.SaveNVRAM();
