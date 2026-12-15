@@ -117,6 +117,8 @@ file(GLOB_RECURSE MODEL2_SOURCES
   "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.c"
 )
 list(FILTER MODEL2_SOURCES EXCLUDE REGEX ".*(mb86233d|i960dis)\\.c$")
+set_source_files_properties(${MODEL2_SOURCES} PROPERTIES LANGUAGE CXX)
+
 
 add_library(super3 SHARED
   native-lib.cpp
