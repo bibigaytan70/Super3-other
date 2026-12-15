@@ -233,6 +233,9 @@ struct Super3Host {
   IRender3D* render3d = &stub3d;
   CRender2D render2d{config};
 
+  std::unique_ptr<CModel3> model3;
+  bool isModel2 = false;
+
   std::unique_ptr<GameLoader> loader;
   std::unique_ptr<CModel3> model3;
   Game game;
