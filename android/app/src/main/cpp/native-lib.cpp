@@ -233,11 +233,12 @@ struct Super3Host {
   IRender3D* render3d = &stub3d;
   CRender2D render2d{config};
 
-  std::unique_ptr<CModel3> model3;
+    std::unique_ptr<CModel3> model3;
   bool isModel2 = false;
 
+
   std::unique_ptr<GameLoader> loader;
-  std::unique_ptr<CModel3> model3;
+
   Game game;
   ROMSet roms;
   std::atomic<bool> ready{false};
@@ -1248,11 +1249,7 @@ extern "C" int SDL_main(int argc, char* argv[]) {
     } else {
       glScissor((int)(xOff + correction), (int)(yOff + correction), (int)(xRes - (correction * 2)), (int)(yRes - (correction * 2)));
     }
-
     const int state = loadState.load(std::memory_order_acquire);
-    if (state == 1) {
-      if (!audioOpened) {
-          const int state = loadState.load(std::memory_order_acquire);
     if (state == 1) {
       if (host.isModel2) {
         presenter.Resize(winW, winH);
@@ -1298,12 +1295,7 @@ extern "C" int SDL_main(int argc, char* argv[]) {
           }
         }
       }
-    }
-        }
-      }
-    }
 
-    if (state == 1) {
       RenderCrosshairsIfNeeded(host, presenter, xOff, yOff, xRes, yRes);
     }
 
@@ -1333,8 +1325,9 @@ extern "C" int SDL_main(int argc, char* argv[]) {
     }
   }
 
-if (host.isModel2) Model2_Shutdown();
-
+  if (host.isModel2) {
+    Model2_Shutdown();
+  }
   presenter.Shutdown();
   if (loadState.load(std::memory_order_acquire) == 1) {
     host.SaveNVRAM();
@@ -1346,6 +1339,7 @@ if (host.isModel2) Model2_Shutdown();
   g_host = nullptr;
   return 0;
 }
+
 
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_izzy2lost_super3_Super3Activity_nativeSetMenuPaused(JNIEnv*, jobject, jboolean paused)
