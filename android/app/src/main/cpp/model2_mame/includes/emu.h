@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdarg.h>
 #include <math.h>
 #include <assert.h>
 
@@ -29,6 +30,17 @@ typedef int (*device_irq_callback)(void *device, int irqline);
 #ifndef FALSE
 #define FALSE 0
 #endif
+
+// Estados de líneas de interrupción y tiempo de MAME
+enum {
+    CLEAR_LINE = 0,
+    ASSERT_LINE = 1,
+    HOLD_LINE = 2,
+    PULSE_LINE = 3
+};
+
+#define ATTOTIME_IN_USEC(us) (us)
+#define ATTOTIME_IN_MSEC(ms) ((ms) * 1000)
 
 // Identificadores de CPU y constantes de estado de MAME
 #define I960 1
@@ -65,7 +77,7 @@ union cpuinfo {
     const char *s;
 };
 
-// Estructuras de video básicas
+// Estructuras de video y archivos de MAME
 struct rectangle {
     int min_x;
     int max_x;
@@ -81,9 +93,23 @@ struct bitmap_t {
     int bpp;
 };
 
+struct mame_file {
+    void *handle;
+};
+
+struct running_device;
+
 struct running_machine {
     int sample_rate;
     void* driver_data;
+
+    template <typename T = void>
+    T* driver_data_ptr() const { return static_cast<T*>(driver_data); }
+
+    running_device* device(const char* tag) const {
+        (void)tag;
+        return nullptr;
+    }
 };
 
 struct running_device {
@@ -114,6 +140,24 @@ struct address_space {
     UINT8* raw_memory;
 };
 
+// Funciones auxiliares de CPU y errores de MAME
+static inline offs_t cpu_get_pc(running_device* device) {
+    (void)device;
+    return 0;
+}
+
+static inline void cpu_spinuntil_time(running_device* device, int usec) {
+    (void)device;
+    (void)usec;
+}
+
+static inline void fatalerror(const char* fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    vfprintf(stderr, fmt, args);
+    va_end(args);
+}
+
 // Macros de declaración de CPU y drivers de MAME
 #define INLINE static inline
 #define ATTR_UNUSED __attribute__((unused))
@@ -126,10 +170,16 @@ struct address_space {
 #define CPU_GET_INFO(name) void name##_get_info(UINT32 state, union cpuinfo *info)
 #define CPU_DISASSEMBLE(name) offs_t cpu_disassemble_##name(legacy_cpu_device *device, char *buffer, offs_t pc, const UINT8 *oprom, const UINT8 *opram, int options)
 
-#define MDRV_MACHINE_START(name) void machine_start_##name(void)
-#define MDRV_MACHINE_RESET(name) void machine_reset_##name(void)
-#define MDRV_VIDEO_START(name)   void video_start_##name(void)
-#define MDRV_VIDEO_UPDATE(name)  UINT32 video_update_##name(void)
+#define MDRV_MACHINE_START(name) void machine_start_##name(running_machine *machine)
+#define MDRV_MACHINE_RESET(name) void machine_reset_##name(running_machine *machine)
+#define MDRV_VIDEO_START(name)   void video_start_##name(running_machine *machine)
+#define MDRV_VIDEO_UPDATE(name)  UINT32 video_update_##name(running_device *screen, bitmap_t *bitmap, const rectangle *cliprect)
+
+#define MACHINE_START(name) void machine_start_##name(running_machine *machine)
+#define MACHINE_RESET(name) void machine_reset_##name(running_machine *machine)
+#define VIDEO_START(name)   void video_start_##name(running_machine *machine)
+#define VIDEO_UPDATE(name)  UINT32 video_update_##name(running_device *screen, bitmap_t *bitmap, const rectangle *cliprect)
+#define NVRAM_HANDLER(name) void nvram_handler_##name(running_machine *machine, mame_file *file, int read_or_write)
 
 // Macros de lectura/escritura de memoria
 #define READ8_HANDLER(name)   UINT8 name(const address_space *space, offs_t offset)
