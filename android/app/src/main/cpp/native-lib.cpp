@@ -1252,43 +1252,53 @@ extern "C" int SDL_main(int argc, char* argv[]) {
     const int state = loadState.load(std::memory_order_acquire);
     if (state == 1) {
       if (!audioOpened) {
-        audioOpened = true;
-        SetAudioType(host.game.audio);
-        if (!OpenAudio(host.config)) {
-          SDL_LogError(SDL_LOG_CATEGORY_AUDIO, "OpenAudio failed (continuing without audio)");
-        }
-      }
-      if (!loggedControls) {
-        loggedControls = true;
-        SDL_Log("Controls (touch): bottom-left=COIN, bottom-right=START, top-left=SERVICE, top-right=TEST, left-middle=DPAD/STEER, right-middle=THROTTLE/BRAKE");
-      }
-
-      const bool useNew3d = host.config["New3DEngine"].ValueAsDefault<bool>(true);
-      if (useNew3d && !new3dAttached) {
-        new3dAttached = host.InstallNew3D(&presenter, xOff, yOff, xRes, yRes, totalXRes, totalYRes);
-      }
-
-      if (new3dAttached) {
-        // 3D path: let New3D draw into the default framebuffer from inside the core (scissored).
+          const int state = loadState.load(std::memory_order_acquire);
+    if (state == 1) {
+      if (host.isModel2) {
         presenter.Resize(winW, winH);
         presenter.SetStretch(false);
-        host.RunFrame();
-
-        // Overlay TileGen top layers (HUD/menus) on top of 3D.
-        if (host.render2d.HasTopSurface()) {
-          const uint32_t* pixels = host.render2d.GetTopSurfaceARGB();
-          presenter.UpdateFrameARGB(pixels, (int)host.render2d.GetFrameWidth(), (int)host.render2d.GetFrameHeight());
-          presenter.Render(true);
-        }
+        Model2_RunFrame();
+        Model2_FlushGLESFrame();
       } else {
-        // 2D-only path: keep showing TileGen software output.
-        presenter.Resize(winW, winH);
-        presenter.SetStretch(wideBackground);
-        host.RunFrame();
-        if (host.render2d.HasFrame()) {
-          const uint32_t* pixels = host.render2d.GetFrameBufferARGB();
-          presenter.UpdateFrameARGB(pixels, (int)host.render2d.GetFrameWidth(), (int)host.render2d.GetFrameHeight());
-          presenter.Render(false);
+        if (!audioOpened) {
+          audioOpened = true;
+          SetAudioType(host.game.audio);
+          if (!OpenAudio(host.config)) {
+            SDL_LogError(SDL_LOG_CATEGORY_AUDIO, "OpenAudio failed (continuing without audio)");
+          }
+        }
+        if (!loggedControls) {
+          loggedControls = true;
+          SDL_Log("Controls (touch): bottom-left=COIN, bottom-right=START, top-left=SERVICE, top-right=TEST, left-middle=DPAD/STEER, right-middle=THROTTLE/BRAKE");
+        }
+
+        const bool useNew3d = host.config["New3DEngine"].ValueAsDefault<bool>(true);
+        if (useNew3d && !new3dAttached) {
+          new3dAttached = host.InstallNew3D(&presenter, xOff, yOff, xRes, yRes, totalXRes, totalYRes);
+        }
+
+        if (new3dAttached) {
+          presenter.Resize(winW, winH);
+          presenter.SetStretch(false);
+          host.RunFrame();
+
+          if (host.render2d.HasTopSurface()) {
+            const uint32_t* pixels = host.render2d.GetTopSurfaceARGB();
+            presenter.UpdateFrameARGB(pixels, (int)host.render2d.GetFrameWidth(), (int)host.render2d.GetFrameHeight());
+            presenter.Render(true);
+          }
+        } else {
+          presenter.Resize(winW, winH);
+          presenter.SetStretch(wideBackground);
+          host.RunFrame();
+          if (host.render2d.HasFrame()) {
+            const uint32_t* pixels = host.render2d.GetFrameBufferARGB();
+            presenter.UpdateFrameARGB(pixels, (int)host.render2d.GetFrameWidth(), (int)host.render2d.GetFrameHeight());
+            presenter.Render(false);
+          }
+        }
+      }
+    }
         }
       }
     }
