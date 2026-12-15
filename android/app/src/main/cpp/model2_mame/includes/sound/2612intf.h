@@ -1,4 +1,5 @@
-#ifndef 2612intf_H
-#define 2612intf_H
+#ifndef _2612intf_H
+#define _2612intf_H
 #include "emu.h"
 #endif
+
