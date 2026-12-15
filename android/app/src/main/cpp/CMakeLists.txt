@@ -107,9 +107,16 @@ elseif(SUPER3_FETCH_SDL2)
   FetchContent_MakeAvailable(SDL2)
 endif()
 
+# --- Dummy libSDL2_net.so para satisfacer System.loadLibrary en Java ---
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/sdl2_net_dummy.c" "void SDLNet_Dummy(void) {}\n")
 add_library(SDL2_net SHARED "${CMAKE_CURRENT_BINARY_DIR}/sdl2_net_dummy.c")
 
+# --- Archivos de Sega Model 2 + Puentes ---
+file(GLOB_RECURSE MODEL2_SOURCES
+  "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/model2_mame/*.c"
+)
+list(FILTER MODEL2_SOURCES EXCLUDE REGEX ".*(mb86233d|i960dis)\\.c$")
 
 add_library(super3 SHARED
   native-lib.cpp
@@ -119,7 +126,6 @@ add_library(super3 SHARED
   gles_presenter.cpp
   gles_stub_render3d.cpp
   render2d_android.cpp
-  "${CMAKE_CURRENT_LIST_DIR}/model2_mame/poly_bridge.cpp"
   "${REPO_ROOT}/Src/Graphics/New3D/Mat4.cpp"
   "${REPO_ROOT}/Src/Graphics/New3D/GLSLShader.cpp"
   "${REPO_ROOT}/Src/Graphics/New3D/Model.cpp"
@@ -135,6 +141,7 @@ add_library(super3 SHARED
   "${REPO_ROOT}/Src/Graphics/New3D/Vec.cpp"
   ${SUPER3_SOURCES}
   ${M68K_GENERATED_SOURCES}
+  ${MODEL2_SOURCES}
 )
 
 target_compile_definitions(super3 PRIVATE ANDROID __ANDROID__)
