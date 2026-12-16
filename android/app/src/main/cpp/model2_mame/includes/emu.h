@@ -208,5 +208,10 @@ UINT32 memory_raw_read_dword(const address_space *space, offs_t address);
 #ifdef __cplusplus
 }
 #endif
+// Alias de acceso a memoria en bus de 32 bits (requeridos por i960.c)
+#define memory_read_byte_32le(space, addr)        memory_read_byte_8le((space), (addr))
+#define memory_write_byte_32le(space, addr, val)  memory_write_byte_8le((space), (addr), (val))
+#define memory_read_word_32le(space, addr)        memory_read_word_16le((space), (addr))
+#define memory_write_word_32le(space, addr, val)  memory_write_word_16le((space), (addr), (val))
 
 #endif // MAME_SHIM_EMU_H
